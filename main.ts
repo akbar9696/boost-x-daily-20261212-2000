@@ -14,10 +14,13 @@ const parsed = JSON.parse(readFileSync(source, "utf8")) as { posts?: unknown };
 if (!Array.isArray(parsed.posts) || parsed.posts.length < 1 || parsed.posts.length > 4) {
   throw new Error("POSTS.json must list between one and four post addresses");
 }
+const seen = new Set<string>();
 for (const address of parsed.posts) {
   if (typeof address !== "string" || !/^https:\/\/(x|twitter)\.com\/[^/]+\/status\/\d+$/.test(address)) {
     throw new Error(`not an X post address: ${String(address)}`);
   }
+  if (seen.has(address)) throw new Error(`duplicate post address: ${address}`);
+  seen.add(address);
 }
 
 if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
